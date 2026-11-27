@@ -1,9 +1,9 @@
-package main.java.edu.course.booking;
+// package main.java.edu.course.booking;
 
-public interface IPaymentGateway {
+// public interface IPaymentGateway {
 
-    String processPayment(
-            String customerId,
-            long amountInCents) throws PaymentFailedException;
+// String processPayment(
+// String customerId,
+// long amountInCents) throws PaymentFailedException;
 
-}
+// }
