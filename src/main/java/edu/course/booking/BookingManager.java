@@ -19,18 +19,16 @@ public class BookingManager {
 
     public BookingResult processBooking(BookingRequest request) {
 
-        if (
-            request == null ||
-            request.customerId() == null ||
-            request.customerId().isBlank() ||
-            request.eventId() == null ||
-            request.eventId().isBlank() ||
-            request.ticketQuantity() < 1 ||
-            request.ticketQuantity() > 5 ||
-            request.pricePerTicketInCents() <= 0
-        ) {
+        if (isInvalid(request)) {
             return new BookingResult(
                 BookingResult.Status.INVALID_REQUEST,
+                null
+            );
+        }
+
+        if (eventRepository.isSoldOut(request.eventId())) {
+            return new BookingResult(
+                BookingResult.Status.SOLD_OUT,
                 null
             );
         }
@@ -38,5 +36,20 @@ public class BookingManager {
         throw new UnsupportedOperationException(
             "Booking workflow not implemented yet"
         );
+    }
+
+    private boolean isInvalid(BookingRequest request) {
+
+        return request == null ||
+            isMissing(request.customerId()) ||
+            isMissing(request.eventId()) ||
+            request.ticketQuantity() < 1 ||
+            request.ticketQuantity() > 5 ||
+            request.pricePerTicketInCents() <= 0;
+    }
+
+    private boolean isMissing(String value) {
+
+        return value == null || value.isBlank();
     }
 }
