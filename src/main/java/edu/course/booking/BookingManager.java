@@ -48,13 +48,12 @@ public class BookingManager {
 
         return completeBooking(request, totalAmountInCents, transactionId);
 
-    } catch (PaymentFailedException e) {
-
-        throw new UnsupportedOperationException(
-            "Payment failure handling not implemented yet",
-            e
-        );
-    }
+        } catch (PaymentFailedException e) {
+            return new BookingResult(
+                BookingResult.Status.PAYMENT_FAILED,
+                null
+            );
+        }
 }
 
 
