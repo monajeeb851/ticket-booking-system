@@ -17,26 +17,59 @@ public class BookingManager {
         this.eventRepository = eventRepository;
     }
 
+
     public BookingResult processBooking(BookingRequest request) {
 
-        if (isInvalid(request)) {
-            return new BookingResult(
-                BookingResult.Status.INVALID_REQUEST,
-                null
-            );
-        }
-
-        if (eventRepository.isSoldOut(request.eventId())) {
-            return new BookingResult(
-                BookingResult.Status.SOLD_OUT,
-                null
-            );
-        }
-
-        throw new UnsupportedOperationException(
-            "Booking workflow not implemented yet"
+    if (isInvalid(request)) {
+        return new BookingResult(
+            BookingResult.Status.INVALID_REQUEST,
+            null
         );
     }
+
+    if (eventRepository.isSoldOut(request.eventId())) {
+        return new BookingResult(
+            BookingResult.Status.SOLD_OUT,
+            null
+        );
+    }
+
+    long totalAmountInCents =
+        (long) request.ticketQuantity()
+        * request.pricePerTicketInCents();
+
+    try {
+
+        String transactionId =
+            paymentGateway.processPayment(
+                request.customerId(),
+                totalAmountInCents
+            );
+
+        Booking booking = new Booking(
+            request,
+            totalAmountInCents,
+            transactionId
+        );
+
+        eventRepository.saveBooking(booking);
+
+        notificationService.sendConfirmation(booking);
+
+        return new BookingResult(
+            BookingResult.Status.SUCCESS,
+            transactionId
+        );
+
+    } catch (PaymentFailedException e) {
+
+        throw new UnsupportedOperationException(
+            "Payment failure handling not implemented yet",
+            e
+        );
+    }
+}
+
 
     private boolean isInvalid(BookingRequest request) {
 
