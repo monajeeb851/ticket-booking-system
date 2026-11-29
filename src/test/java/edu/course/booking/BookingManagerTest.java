@@ -149,4 +149,45 @@ class BookingManagerTest {
                 );
             }
 
+
+            @Test
+            void shouldStopBookingWhenPaymentFails()
+                throws PaymentFailedException {
+
+                BookingRequest request =
+                    new BookingRequest("C001", "E001", 3, 2500);
+
+                when(eventRepository.isSoldOut("E001"))
+                    .thenReturn(false);
+
+                when(paymentGateway.processPayment("C001", 7500L))
+                    .thenThrow(
+                        new PaymentFailedException("Payment declined")
+                    );
+
+                BookingResult result =
+                    bookingManager.processBooking(request);
+
+                assertFailure(
+                    BookingResult.Status.PAYMENT_FAILED,
+                    result
+                );
+
+                verify(eventRepository, times(1))
+                    .isSoldOut("E001");
+
+                verify(paymentGateway, times(1))
+                    .processPayment("C001", 7500L);
+
+                verify(eventRepository, never())
+                    .saveBooking(any());
+
+                verifyNoInteractions(notificationService);
+
+                verifyNoMoreInteractions(
+                    eventRepository,
+                    paymentGateway
+                );
+            }
+
 }
