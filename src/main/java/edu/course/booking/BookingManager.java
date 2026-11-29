@@ -17,26 +17,63 @@ public class BookingManager {
         this.eventRepository = eventRepository;
     }
 
+
     public BookingResult processBooking(BookingRequest request) {
 
-        if (isInvalid(request)) {
-            return new BookingResult(
-                BookingResult.Status.INVALID_REQUEST,
-                null
-            );
-        }
-
-        if (eventRepository.isSoldOut(request.eventId())) {
-            return new BookingResult(
-                BookingResult.Status.SOLD_OUT,
-                null
-            );
-        }
-
-        throw new UnsupportedOperationException(
-            "Booking workflow not implemented yet"
+    if (isInvalid(request)) {
+        return new BookingResult(
+            BookingResult.Status.INVALID_REQUEST,
+            null
         );
     }
+
+    if (eventRepository.isSoldOut(request.eventId())) {
+        return new BookingResult(
+            BookingResult.Status.SOLD_OUT,
+            null
+        );
+    }
+
+    long totalAmountInCents =
+        (long) request.ticketQuantity()
+        * request.pricePerTicketInCents();
+
+    try {
+
+        String transactionId =
+            paymentGateway.processPayment(
+                request.customerId(),
+                totalAmountInCents
+            );
+
+        return completeBooking(request, totalAmountInCents, transactionId);
+
+        } catch (PaymentFailedException e) {
+            return new BookingResult(
+                BookingResult.Status.PAYMENT_FAILED,
+                null
+            );
+        }
+}
+
+
+    private BookingResult completeBooking(BookingRequest request, long totalAmountInCents, String transactionId) {
+        Booking booking = new Booking(
+            request,
+            totalAmountInCents,
+            transactionId
+        );
+
+        eventRepository.saveBooking(booking);
+
+        notificationService.sendConfirmation(booking);
+
+        return new BookingResult(
+            BookingResult.Status.SUCCESS,
+            transactionId
+        );
+    }
+
 
     private boolean isInvalid(BookingRequest request) {
 

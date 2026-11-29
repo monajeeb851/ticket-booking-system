@@ -12,6 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -102,4 +103,91 @@ class BookingManagerTest {
                 assertEquals(expectedStatus, result.status());
                 assertNull(result.transactionId());
         }
+
+            @Test
+            void shouldCompleteSuccessfulBooking()
+                throws PaymentFailedException {
+
+                BookingRequest request =
+                    new BookingRequest("C001", "E001", 3, 2500);
+
+                when(eventRepository.isSoldOut("E001"))
+                    .thenReturn(false);
+
+                when(paymentGateway.processPayment("C001", 7500L))
+                    .thenReturn("TXN-001");
+
+                BookingResult result =
+                    bookingManager.processBooking(request);
+
+                assertEquals(
+                    BookingResult.Status.SUCCESS,
+                    result.status()
+                );
+
+                assertEquals("TXN-001", result.transactionId());
+
+                Booking expectedBooking =
+                    new Booking(request, 7500L, "TXN-001");
+
+                verify(eventRepository, times(1))
+                    .isSoldOut("E001");
+
+                verify(paymentGateway, times(1))
+                    .processPayment("C001", 7500L);
+
+                verify(eventRepository, times(1))
+                    .saveBooking(expectedBooking);
+
+                verify(notificationService, times(1))
+                    .sendConfirmation(expectedBooking);
+
+                verifyNoMoreInteractions(
+                    eventRepository,
+                    paymentGateway,
+                    notificationService
+                );
+            }
+
+
+            @Test
+            void shouldStopBookingWhenPaymentFails()
+                throws PaymentFailedException {
+
+                BookingRequest request =
+                    new BookingRequest("C001", "E001", 3, 2500);
+
+                when(eventRepository.isSoldOut("E001"))
+                    .thenReturn(false);
+
+                when(paymentGateway.processPayment("C001", 7500L))
+                    .thenThrow(
+                        new PaymentFailedException("Payment declined")
+                    );
+
+                BookingResult result =
+                    bookingManager.processBooking(request);
+
+                assertFailure(
+                    BookingResult.Status.PAYMENT_FAILED,
+                    result
+                );
+
+                verify(eventRepository, times(1))
+                    .isSoldOut("E001");
+
+                verify(paymentGateway, times(1))
+                    .processPayment("C001", 7500L);
+
+                verify(eventRepository, never())
+                    .saveBooking(any());
+
+                verifyNoInteractions(notificationService);
+
+                verifyNoMoreInteractions(
+                    eventRepository,
+                    paymentGateway
+                );
+            }
+
 }
