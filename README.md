@@ -57,3 +57,55 @@ You may add small supporting classes and packages when needed. Do not add a GUI,
 - All group members must make meaningful commits from their own accounts.
 - AI-assisted work must be reviewed, verified, and disclosed as required by the specification.
 - The submitted commit hash must match the assessed repository state.
+
+Ticket Booking System
+Project Overview
+This project is developed for the Software Testing course at The Hashemite University. It implements a simple ticket booking system to demonstrate software testing concepts, including Test-Driven Development (TDD), Dependency Injection, unit testing, and mocking.
+
+Milestone 1 Features
+
+    Successful ticket booking.
+    Invalid booking request handling.
+    Sold-out event handling.
+    Payment failure handling.
+
+
+Technologies
+
+    Java 17
+    Apache Maven
+    JUnit 5
+    Mockito
+    Git and GitHub
+
+
+System Design
+The BookingManager receives its dependencies through constructor dependency injection:
+
+    IPaymentGateway
+    IEventRepository
+    INotificationService
+
+
+These dependencies are mocked during unit testing.
+
+Running the Tests
+Run the following command from the project root:
+
+mvn clean test
+
+Milestone 1 Test Results
+| Test Suite | Tests | Passed |
+|---|---:|---:|
+| BookingManagerTest | 14 | 14 |
+| EvenNumberCheckerTest | 4 | 4 |
+| Total | 18 | 18 |
+
+Failures: 0
+
+Errors: 0
+
+Skipped: 0
+
+Project Scope
+The project focuses on booking logic and software testing. External services are simulated using Mockito. No graphical user interface, database, or real payment integration is included.
