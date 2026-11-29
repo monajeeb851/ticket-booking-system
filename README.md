@@ -62,7 +62,7 @@ Ticket Booking System
 Project Overview
 This project is developed for the Software Testing course at The Hashemite University. It implements a simple ticket booking system to demonstrate software testing concepts, including Test-Driven Development (TDD), Dependency Injection, unit testing, and mocking.
 
-Milestone 1 Features
+## Milestone 1 Features
 
     Successful ticket booking.
     Invalid booking request handling.
@@ -70,7 +70,7 @@ Milestone 1 Features
     Payment failure handling.
 
 
-Technologies
+## Technologies
 
     Java 17
     Apache Maven
@@ -79,20 +79,18 @@ Technologies
     Git and GitHub
 
 
-System Design
-The BookingManager receives its dependencies through constructor dependency injection:
+## System Design
+- The BookingManager receives its dependencies through constructor dependency injection:
 
     IPaymentGateway
     IEventRepository
     INotificationService
 
 
-These dependencies are mocked during unit testing.
+- These dependencies are mocked during unit testing.
 
-Running the Tests
-Run the following command from the project root:
-
-mvn clean test
+- Running the Tests
+- Run the following command from the project root:
 
 Milestone 1 Test Results
 | Test Suite | Tests | Passed |
@@ -101,11 +99,11 @@ Milestone 1 Test Results
 | EvenNumberCheckerTest | 4 | 4 |
 | Total | 18 | 18 |
 
-Failures: 0
+- Failures: 0
 
-Errors: 0
+- Errors: 0
 
-Skipped: 0
+- Skipped: 0
 
-Project Scope
-The project focuses on booking logic and software testing. External services are simulated using Mockito. No graphical user interface, database, or real payment integration is included.
+## Project Scope
+The project focuses on booking logic and software testing. External services are simulated using Mockito. No graphical user interface, database, or real payment integration is included as requested.
