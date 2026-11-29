@@ -46,6 +46,19 @@ public class BookingManager {
                 totalAmountInCents
             );
 
+        return completeBooking(request, totalAmountInCents, transactionId);
+
+    } catch (PaymentFailedException e) {
+
+        throw new UnsupportedOperationException(
+            "Payment failure handling not implemented yet",
+            e
+        );
+    }
+}
+
+
+    private BookingResult completeBooking(BookingRequest request, long totalAmountInCents, String transactionId) {
         Booking booking = new Booking(
             request,
             totalAmountInCents,
@@ -60,15 +73,7 @@ public class BookingManager {
             BookingResult.Status.SUCCESS,
             transactionId
         );
-
-    } catch (PaymentFailedException e) {
-
-        throw new UnsupportedOperationException(
-            "Payment failure handling not implemented yet",
-            e
-        );
     }
-}
 
 
     private boolean isInvalid(BookingRequest request) {
