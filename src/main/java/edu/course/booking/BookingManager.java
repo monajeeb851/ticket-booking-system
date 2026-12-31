@@ -36,22 +36,8 @@ public class BookingManager {
         );
     }
 
-    long subtotalInCents =
-    (long) request.ticketQuantity()
-    * request.pricePerTicketInCents();
-
-int discountPercentage =
-    discountCalculator.calculateDiscount(
-        request.customerType(),
-        request.totalOrdersInLastYear(),
-        request.subscribedToNewsletter()
-    );
-
-long discountInCents =
-    subtotalInCents * discountPercentage / 100L;
-
-long totalAmountInCents =
-    subtotalInCents - discountInCents;
+    long totalAmountInCents =
+    calculateFinalAmount(request);
 
     try {
 
@@ -71,6 +57,26 @@ long totalAmountInCents =
         }
 }
 
+    private long calculateFinalAmount(
+            BookingRequest request
+    ) {
+
+        long subtotalInCents =
+            (long) request.ticketQuantity()
+            * request.pricePerTicketInCents();
+
+        int discountPercentage =
+            discountCalculator.calculateDiscount(
+                request.customerType(),
+                request.totalOrdersInLastYear(),
+                request.subscribedToNewsletter()
+            );
+
+        long discountInCents =
+            subtotalInCents * discountPercentage / 100L;
+
+        return subtotalInCents - discountInCents;
+    }
 
     private BookingResult completeBooking(BookingRequest request, long totalAmountInCents, String transactionId) {
         Booking booking = new Booking(
