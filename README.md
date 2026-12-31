@@ -119,27 +119,3 @@ Discounts are integer percentages capped at 15. Fractional cents are
 discarded from the discount before subtraction. For example 505 at 7%
 costs 470 cents. The four-argument request uses NEW, 0 orders and false.
 Design and coverage evidence: docs/m2/.
-
-## Milestone 2
-Requires JDK 17 and Maven. Run from the directory containing pom.xml.
-
-    mvn clean test
-    mvn test "-Dtest=DiscountCalculatorTest,DiscountCalculatorFocusedTest"
-    mvn test "-Dtest=BookingManagerTest#shouldChargeDiscountedAmount"
-
-Discounts are integer percentages capped at 15. Fractional cents are
-discarded from the discount before subtraction. For example 505 at 7%
-costs 470 cents. The four-argument request uses NEW, 0 orders and false.
-Design and coverage evidence: docs/m2/.
-
-## Milestone 2
-Requires JDK 17 and Maven. Run from the directory containing pom.xml.
-
-    mvn clean test
-    mvn test "-Dtest=DiscountCalculatorTest,DiscountCalculatorFocusedTest"
-    mvn test "-Dtest=BookingManagerTest#shouldChargeDiscountedAmount"
-
-Discounts are integer percentages capped at 15. Fractional cents are
-discarded from the discount before subtraction. For example 505 at 7%
-costs 470 cents. The four-argument request uses NEW, 0 orders and false.
-Design and coverage evidence: docs/m2/.
