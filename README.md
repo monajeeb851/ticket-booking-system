@@ -119,3 +119,111 @@ Discounts are integer percentages capped at 15. Fractional cents are
 discarded from the discount before subtraction. For example 505 at 7%
 costs 470 cents. The four-argument request uses NEW, 0 orders and false.
 Design and coverage evidence: docs/m2/.
+
+Milestone 2 - Model-Driven Test Design
+
+Milestone 2 extends the Ticket Booking System with customer-based discounts and model-driven automated testing.
+
+The extension introduces Input Space Partitioning (ISP), constrained pair-wise coverage, parameterized testing, and focused exception testing.
+
+Technologies
+- Java 17
+- Maven
+- JUnit 5
+- Mockito
+- JaCoCo
+- Git and GitHub
+
+System Components
+- BookingManager: Coordinates the booking workflow
+- BookingRequest: Contains booking and customer information
+- BookingResult: Represents the booking outcome
+- Booking: Represents a successful booking
+- CustomerType: Defines customer categories
+- DiscountCalculator: Calculates discount percentages
+- IPaymentGateway: Processes customer payments
+- IEventRepository: Checks availability and records bookings
+- INotificationService: Sends booking confirmations
+
+Customer Information
+BookingRequest contains three additional customer characteristics:
+- customerType
+- totalOrdersInLastYear
+- subscribedToNewsletter
+
+Supported customer types:
+- NEW
+- REGULAR
+- PREMIUM
+
+Legacy four-argument requests default to a NEW customer with zero previous orders and no newsletter subscription.
+
+Discount Rules
+- Base discount: 5%
+- Newsletter subscription: +2%
+- NEW customer: +0%
+- REGULAR customer: +3%
+- PREMIUM customer: +5%
+- 10 or more previous orders: +5%
+- Maximum discount: 15%
+
+Invalid and Infeasible Inputs
+DiscountCalculator throws IllegalArgumentException for the following cases:
+- Null customer type
+- Negative order count
+- NEW customers with 10 or more orders
+
+BookingManager also validates customer information before accessing external dependencies.
+
+Payment Calculation
+subtotalInCents = ticketQuantity * pricePerTicketInCents
+discountInCents = subtotalInCents * discountPercentage / 100
+finalAmountInCents = subtotalInCents - discountInCents
+
+Integer division discards fractional cents from the discount amount. For example, a subtotal of 505 cents with a 7% discount produces a discount of 35 cents and a final payment of 470 cents.
+
+Running the Project
+Ensure that Java 17 and Maven are installed. Run the following commands from the project root:
+- java -version
+- mvn -version
+- mvn clean test
+
+Running Individual Test Suites
+- Parameterized discount tests: mvn clean test "-Dtest=DiscountCalculatorTest"
+- Focused discount tests: mvn clean test "-Dtest=DiscountCalculatorFocusedTest"
+- Booking workflow tests: mvn clean test "-Dtest=BookingManagerTest"
+- Discount integration test: mvn clean test "-Dtest=BookingManagerTest#shouldChargeDiscountedAmount"
+
+Automated Testing Strategy
+The automated test suite includes:
+- Milestone 1 regression tests
+- Input Space Partitioning
+- Feasible pair-wise combinations
+- JUnit 5 parameterized tests
+- Invalid and infeasible input tests
+- Maximum discount tests
+- Discounted payment integration testing
+- Mockito interaction verification
+
+Verified Test Results
+Verified implementation commit: 8f9ee94
+- BookingManagerTest: 15
+- DiscountCalculatorTest: 6
+- DiscountCalculatorFocusedTest: 5
+- EvenNumberCheckerTest: 4
+- Total: 30
+
+The verified implementation produced zero failures, zero errors, and zero skipped tests. The count includes four starter example tests.
+
+Coverage Report
+After executing the Maven test command, the configured JaCoCo plugin generates an HTML report. The report can be viewed locally at target/site/jacoco/index.html.
+
+Milestone 2 Documentation
+- docs/m2/design.md: System design and development evidence
+- docs/m2/isp.md: Input space partitioning
+- docs/m2/pairwise.md: Pair-wise model and coverage evidence
+- docs/m2/verification.md: Test results and team contributions
+- docs/m2/report.pdf: Final cumulative milestone report
+
+Project Scope
+The project focuses on software testing and testable design. External payment, notification, and repository dependencies are replaced with test doubles during unit testing. No real payment gateway, database, web application, or deployment environment is required.
