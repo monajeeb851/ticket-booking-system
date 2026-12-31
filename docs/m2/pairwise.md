@@ -25,3 +25,9 @@ O2-false P1; O2-true P2; O3-false P4; O3-true P6.
 Each row covers one distinct type/newsletter pair.
 All six such pairs are feasible, so fewer than six rows cannot cover them.
 The six rows cover 15 of 15 feasible block pairs.
+
+## Limitations
+Pair coverage can miss defects triggered only by a specific triple.
+Uncovered example in the 6-row table (P1-P6): REGULAR customer, 10 orders, and newsletter=true, with an expected discount of 15% (verified against the calculator rules/cap). A defect triggered only when all three conditions occur together can slip past pairwise tests.
+Representatives cannot test every integer in a range. Separate tests
+check exceptions and the cap. An incorrect partition could still hide faults.
