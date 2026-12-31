@@ -6,6 +6,8 @@ public class BookingManager {
     private final IPaymentGateway paymentGateway;
     private final INotificationService notificationService;
     private final IEventRepository eventRepository;
+    private final DiscountCalculator discountCalculator = new DiscountCalculator();
+       
 
     public BookingManager(
         IPaymentGateway paymentGateway,
@@ -34,9 +36,22 @@ public class BookingManager {
         );
     }
 
-    long totalAmountInCents =
-        (long) request.ticketQuantity()
-        * request.pricePerTicketInCents();
+    long subtotalInCents =
+    (long) request.ticketQuantity()
+    * request.pricePerTicketInCents();
+
+int discountPercentage =
+    discountCalculator.calculateDiscount(
+        request.customerType(),
+        request.totalOrdersInLastYear(),
+        request.subscribedToNewsletter()
+    );
+
+long discountInCents =
+    subtotalInCents * discountPercentage / 100L;
+
+long totalAmountInCents =
+    subtotalInCents - discountInCents;
 
     try {
 

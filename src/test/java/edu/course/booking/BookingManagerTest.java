@@ -116,7 +116,7 @@ class BookingManagerTest {
                 when(eventRepository.isSoldOut("E001"))
                     .thenReturn(false);
 
-                when(paymentGateway.processPayment("C001", 7500L))
+                when(paymentGateway.processPayment("C001", 7125L))
                     .thenReturn("TXN-001");
 
                 BookingResult result =
@@ -130,13 +130,13 @@ class BookingManagerTest {
                 assertEquals("TXN-001", result.transactionId());
 
                 Booking expectedBooking =
-                    new Booking(request, 7500L, "TXN-001");
+                    new Booking(request, 7125L, "TXN-001");
 
                 verify(eventRepository, times(1))
                     .isSoldOut("E001");
 
                 verify(paymentGateway, times(1))
-                    .processPayment("C001", 7500L);
+                    .processPayment("C001", 7125L);
 
                 verify(eventRepository, times(1))
                     .saveBooking(expectedBooking);
@@ -162,7 +162,7 @@ class BookingManagerTest {
                 when(eventRepository.isSoldOut("E001"))
                     .thenReturn(false);
 
-                when(paymentGateway.processPayment("C001", 7500L))
+                when(paymentGateway.processPayment("C001", 7125L))
                     .thenThrow(
                         new PaymentFailedException("Payment declined")
                     );
@@ -179,7 +179,7 @@ class BookingManagerTest {
                     .isSoldOut("E001");
 
                 verify(paymentGateway, times(1))
-                    .processPayment("C001", 7500L);
+                    .processPayment("C001", 7125L);
 
                 verify(eventRepository, never())
                     .saveBooking(any());
