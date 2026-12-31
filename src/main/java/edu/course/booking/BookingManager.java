@@ -82,7 +82,10 @@ public class BookingManager {
             isMissing(request.eventId()) ||
             request.ticketQuantity() < 1 ||
             request.ticketQuantity() > 5 ||
-            request.pricePerTicketInCents() <= 0;
+            request.pricePerTicketInCents() <= 0 ||
+            request.customerType() == null ||
+            request.totalOrdersInLastYear() < 0 ||
+            (request.customerType() == CustomerType.NEW && request.totalOrdersInLastYear() >= 10);
     }
 
     private boolean isMissing(String value) {
