@@ -13,6 +13,8 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -114,7 +116,7 @@ class BookingManagerTest {
                 when(eventRepository.isSoldOut("E001"))
                     .thenReturn(false);
 
-                when(paymentGateway.processPayment("C001", 7500L))
+                when(paymentGateway.processPayment("C001", 7125L))
                     .thenReturn("TXN-001");
 
                 BookingResult result =
@@ -128,13 +130,13 @@ class BookingManagerTest {
                 assertEquals("TXN-001", result.transactionId());
 
                 Booking expectedBooking =
-                    new Booking(request, 7500L, "TXN-001");
+                    new Booking(request, 7125L, "TXN-001");
 
                 verify(eventRepository, times(1))
                     .isSoldOut("E001");
 
                 verify(paymentGateway, times(1))
-                    .processPayment("C001", 7500L);
+                    .processPayment("C001", 7125L);
 
                 verify(eventRepository, times(1))
                     .saveBooking(expectedBooking);
@@ -160,7 +162,7 @@ class BookingManagerTest {
                 when(eventRepository.isSoldOut("E001"))
                     .thenReturn(false);
 
-                when(paymentGateway.processPayment("C001", 7500L))
+                when(paymentGateway.processPayment("C001", 7125L))
                     .thenThrow(
                         new PaymentFailedException("Payment declined")
                     );
@@ -177,7 +179,7 @@ class BookingManagerTest {
                     .isSoldOut("E001");
 
                 verify(paymentGateway, times(1))
-                    .processPayment("C001", 7500L);
+                    .processPayment("C001", 7125L);
 
                 verify(eventRepository, never())
                     .saveBooking(any());
@@ -188,6 +190,39 @@ class BookingManagerTest {
                     eventRepository,
                     paymentGateway
                 );
+            }
+            @Test
+            void shouldChargeDiscountedAmount()
+                    throws PaymentFailedException {
+
+                BookingRequest request = new BookingRequest(
+                    "C001",
+                    "E001",
+                    1,
+                    505,
+                    CustomerType.NEW,
+                    0,
+                    true
+                );
+
+                when(eventRepository.isSoldOut("E001"))
+                    .thenReturn(false);
+
+                when(paymentGateway.processPayment(
+                    eq("C001"),
+                    anyLong()
+                )).thenReturn("TX-470");
+
+                BookingResult result =
+                    bookingManager.processBooking(request);
+
+                assertEquals(
+                    BookingResult.Status.SUCCESS,
+                    result.status()
+                );
+
+                verify(paymentGateway, times(1))
+                    .processPayment("C001", 470L);
             }
 
 }

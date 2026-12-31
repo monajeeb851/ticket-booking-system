@@ -6,6 +6,8 @@ public class BookingManager {
     private final IPaymentGateway paymentGateway;
     private final INotificationService notificationService;
     private final IEventRepository eventRepository;
+    private final DiscountCalculator discountCalculator = new DiscountCalculator();
+       
 
     public BookingManager(
         IPaymentGateway paymentGateway,
@@ -35,8 +37,7 @@ public class BookingManager {
     }
 
     long totalAmountInCents =
-        (long) request.ticketQuantity()
-        * request.pricePerTicketInCents();
+    calculateFinalAmount(request);
 
     try {
 
@@ -56,6 +57,26 @@ public class BookingManager {
         }
 }
 
+    private long calculateFinalAmount(
+            BookingRequest request
+    ) {
+
+        long subtotalInCents =
+            (long) request.ticketQuantity()
+            * request.pricePerTicketInCents();
+
+        int discountPercentage =
+            discountCalculator.calculateDiscount(
+                request.customerType(),
+                request.totalOrdersInLastYear(),
+                request.subscribedToNewsletter()
+            );
+
+        long discountInCents =
+            subtotalInCents * discountPercentage / 100L;
+
+        return subtotalInCents - discountInCents;
+    }
 
     private BookingResult completeBooking(BookingRequest request, long totalAmountInCents, String transactionId) {
         Booking booking = new Booking(
@@ -82,7 +103,10 @@ public class BookingManager {
             isMissing(request.eventId()) ||
             request.ticketQuantity() < 1 ||
             request.ticketQuantity() > 5 ||
-            request.pricePerTicketInCents() <= 0;
+            request.pricePerTicketInCents() <= 0 ||
+            request.customerType() == null ||
+            request.totalOrdersInLastYear() < 0 ||
+            (request.customerType() == CustomerType.NEW && request.totalOrdersInLastYear() >= 10);
     }
 
     private boolean isMissing(String value) {
