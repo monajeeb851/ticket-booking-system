@@ -11,3 +11,17 @@ P3 | REGULAR | 9 | true | 10
 P4 | REGULAR | 10 | false | 13
 P5 | PREMIUM | 0 | false | 10
 P6 | PREMIUM | 10 | true | 15
+
+## Coverage witnesses
+Type / orders (5)
+NEW-O2 P1; REGULAR-O2 P3; REGULAR-O3 P4;
+PREMIUM-O2 P5; PREMIUM-O3 P6.
+Type / newsletter (6)
+NEW-false P1; NEW-true P2; REGULAR-true P3;
+REGULAR-false P4; PREMIUM-false P5; PREMIUM-true P6.
+Orders / newsletter (4)
+O2-false P1; O2-true P2; O3-false P4; O3-true P6.
+
+Each row covers one distinct type/newsletter pair.
+All six such pairs are feasible, so fewer than six rows cannot cover them.
+The six rows cover 15 of 15 feasible block pairs.
